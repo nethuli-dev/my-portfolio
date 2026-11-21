@@ -8,34 +8,34 @@ export function ExperienceShowcase() {
   const photos = [
     { src: groupPhotoImg, alt: 'Team Nexora AI' },
     { src: ifsWorkshopImg, alt: 'IFS AI Workshop' },
-    { src: finalPitchImg, alt: 'Final Presentation to Judges' },
+    { src: finalPitchImg, alt: 'Final Presentation to Industry Judges' },
     { src: awardPhotoImg, alt: 'Receiving Merit Award Recognition' },
   ]
 
   const badges = [
-    { label: '🏆 Merit Award (4th Place)', color: 'badge-award' },
-    { label: '⭐ Top 10 Finalist', color: 'badge-finalist' },
-    { label: '🤖 Team Nexora AI', color: 'badge-team' },
-    { label: '📅 2026', color: 'badge-year' },
+    { icon: '🏆', text: 'Merit Award (4th Place)', className: 'pill-coral' },
+    { icon: '⭐', text: 'Top 10 Finalist', className: 'pill-mint' },
+    { icon: '🤖', text: 'Team Nexora AI', className: 'pill-lavender' },
+    { icon: '🏢', text: 'IFS × SLIIT CodeFest', className: 'pill-white' },
   ]
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-50px' }}
+      viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: 0.6, ease: 'easeOut' }}
-      className="exp-minimal-card"
+      className="exp-template-card"
     >
-      {/* LEFT SIDE: 2x2 PHOTO GRID (MATCHING REFERENCE DESIGN) */}
-      <div className="exp-minimal-grid-left">
-        <div className="exp-photo-collage-2x2">
+      {/* LEFT SIDE: 2x2 PHOTO GRID (MATCHING REFERENCE TEMPLATE) */}
+      <div className="exp-template-left">
+        <div className="exp-template-grid-2x2">
           {photos.map((photo, index) => (
-            <div className="exp-photo-item" key={index}>
+            <div className="exp-template-photo-frame" key={index}>
               <img
                 src={photo.src}
                 alt={photo.alt}
-                className="exp-photo-img"
+                className="exp-template-img"
                 loading="lazy"
               />
             </div>
@@ -43,36 +43,42 @@ export function ExperienceShowcase() {
         </div>
       </div>
 
-      {/* RIGHT SIDE: BADGES, TITLES, STORY & TECH */}
-      <div className="exp-minimal-content-right">
-        {/* ROW OF PILL BADGES */}
-        <div className="exp-minimal-pill-row">
-          {badges.map((b) => (
-            <span key={b.label} className={`exp-minimal-pill ${b.color}`}>
-              {b.label}
-            </span>
+      {/* RIGHT SIDE: BADGES, TITLE, NARRATIVE & TECH (MATCHING REFERENCE TEMPLATE) */}
+      <div className="exp-template-right">
+        {/* ROW OF HIGHLIGHT PILL BADGES */}
+        <div className="exp-template-pills">
+          {badges.map((b, idx) => (
+            <div key={idx} className={`exp-template-pill ${b.className}`}>
+              <span className="exp-pill-emoji">{b.icon}</span>
+              <span className="exp-pill-text">{b.text}</span>
+            </div>
           ))}
         </div>
 
-        {/* TITLES */}
-        <div className="exp-minimal-header">
-          <h3 className="exp-minimal-title">
+        {/* HEADER / TITLES */}
+        <div className="exp-template-header">
+          <h3 className="exp-template-title">
             AI Innovation Challenge Finalist — Team Nexora AI
           </h3>
-          <p className="exp-minimal-subtitle">
+          <p className="exp-template-subtitle">
             SLIIT CodeFest 2026 AI Innovation Challenge | Powered by IFS
           </p>
         </div>
 
-        {/* NARRATIVE BODY PASSAGE */}
-        <p className="exp-minimal-body">
-          Developed AI-powered solutions as part of Team Nexora AI, including Nexora AI, an evidence-based Retrieval-Augmented Generation (RAG) document investigation assistant that connects information across multiple sources with citation-backed answers. Advanced to the final round and built an AI Dispatch Desk Agent during the 7-hour hackathon, focusing on intelligent task prioritization, technician matching, and operational optimization. Collaborated on AI system design, evaluation, and final presentation to industry judges.
-        </p>
+        {/* NARRATIVE PARAGRAPHS */}
+        <div className="exp-template-body">
+          <p>
+            Developed AI-powered solutions as part of Team Nexora AI, including <strong>Nexora AI</strong>, an evidence-based Retrieval-Augmented Generation (RAG) document investigation assistant that connects information across multiple sources with citation-backed answers.
+          </p>
+          <p>
+            Advanced to the final round and built an <strong>AI Dispatch Desk Agent</strong> during the 7-hour hackathon, focusing on intelligent task prioritization, technician matching, and operational optimization. Collaborated on AI system design, evaluation, and final presentation to industry judges.
+          </p>
+        </div>
 
         {/* TECH STACK LINE */}
-        <div className="exp-minimal-tech-box">
-          <span className="exp-minimal-tech-label">Tech:</span>
-          <span className="exp-minimal-tech-text">
+        <div className="exp-template-tech">
+          <span className="exp-tech-label">Tech:</span>
+          <span className="exp-tech-list">
             Python · RAG · LLMs · AI Agents · Semantic Search · Embeddings · Prompt Engineering · Git
           </span>
         </div>

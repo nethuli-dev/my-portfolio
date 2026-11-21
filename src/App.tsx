@@ -20,6 +20,7 @@ import greenhouseImg from './assets/projects/greenhouse.jpeg'
 /* Components */
 import { SkillsMap } from './components/SkillsMap'
 import { ExperienceShowcase } from './components/ExperienceShowcase'
+import { CertificationsSection } from './components/CertificationsSection'
 
 /* Scrapbook 6 Photos */
 import about1 from './assets/about/1.jpeg'
@@ -166,90 +167,6 @@ const scrapbookPhotos = [
   { id: '4', src: about4, caption: 'Community & Leadership' },
   { id: '5', src: about5, caption: 'IFS Invitation for Top 10 Finalists' },
   { id: '6', src: about6, caption: 'AI Innovation Challenge 2026' },
-]
-
-/* Licenses and Courses — in order of issue date (newest first) */
-const coursesList = [
-  {
-    id: 'ai-agentic',
-    title: 'AI Agentic Design Patterns with AutoGen',
-    issuer: 'DeepLearning.AI',
-    issuedDate: 'Nov 2025',
-    credUrl: 'https://www.deeplearning.ai/',
-    tags: ['AI Agents', 'AutoGen', 'Multi-Agent Systems', 'LLMs'],
-  },
-  {
-    id: 'ai-agents-langgraph',
-    title: 'AI Agents in LangGraph',
-    issuer: 'DeepLearning.AI',
-    issuedDate: 'Oct 2025',
-    credUrl: 'https://www.deeplearning.ai/',
-    tags: ['LangGraph', 'AI Agents', 'LangChain', 'RAG'],
-  },
-  {
-    id: 'genai-llm',
-    title: 'Generative AI with Large Language Models',
-    issuer: 'DeepLearning.AI & AWS',
-    issuedDate: 'Sep 2025',
-    credUrl: 'https://www.coursera.org/learn/generative-ai-with-llms',
-    tags: ['Generative AI', 'LLMs', 'Prompt Engineering', 'Fine-Tuning'],
-  },
-  {
-    id: 'prompt-engineering',
-    title: 'Pair Programming with a Large Language Model',
-    issuer: 'DeepLearning.AI',
-    issuedDate: 'Aug 2025',
-    credUrl: 'https://www.deeplearning.ai/',
-    tags: ['Prompt Engineering', 'LLMs', 'Code Generation', 'Python'],
-  },
-  {
-    id: 'ml-spec',
-    title: 'Machine Learning Specialization',
-    issuer: 'DeepLearning.AI & Stanford Online',
-    issuedDate: 'Jun 2025',
-    credUrl: 'https://www.coursera.org/specializations/machine-learning-introduction',
-    tags: ['Supervised ML', 'Neural Networks', 'Decision Trees', 'Python'],
-  },
-  {
-    id: 'sml',
-    title: 'Supervised Machine Learning: Regression and Classification',
-    issuer: 'DeepLearning.AI & Stanford Online',
-    issuedDate: 'Apr 2025',
-    credUrl: 'https://www.coursera.org/learn/machine-learning',
-    tags: ['Regression', 'Classification', 'Scikit-Learn', 'Python'],
-  },
-  {
-    id: 'adv-ml',
-    title: 'Advanced Learning Algorithms',
-    issuer: 'DeepLearning.AI & Stanford Online',
-    issuedDate: 'Apr 2025',
-    credUrl: 'https://www.coursera.org/learn/advanced-learning-algorithms',
-    tags: ['Neural Networks', 'Decision Trees', 'TensorFlow', 'Python'],
-  },
-  {
-    id: 'unsupervised-ml',
-    title: 'Unsupervised Learning, Recommenders, Reinforcement Learning',
-    issuer: 'DeepLearning.AI & Stanford Online',
-    issuedDate: 'May 2025',
-    credUrl: 'https://www.coursera.org/learn/unsupervised-learning-recommenders-reinforcement-learning',
-    tags: ['Clustering', 'Recommender Systems', 'Reinforcement Learning'],
-  },
-  {
-    id: 'py-ds',
-    title: 'Python for Data Science, AI & Development',
-    issuer: 'IBM via Coursera',
-    issuedDate: 'Feb 2025',
-    credUrl: 'https://www.coursera.org/learn/python-for-applied-data-science-ai',
-    tags: ['Python', 'Pandas', 'NumPy', 'Data Analysis'],
-  },
-  {
-    id: 'fullstack-asp',
-    title: 'Full-Stack Development with React & ASP.NET Core',
-    issuer: 'Microsoft Learn',
-    issuedDate: 'Dec 2024',
-    credUrl: 'https://learn.microsoft.com/',
-    tags: ['React', 'ASP.NET Core', 'C#', 'PostgreSQL'],
-  },
 ]
 
 function App() {
@@ -537,15 +454,23 @@ function App() {
             </div>
 
             <div className="floating-tech tech-one">
-              <span>01</span> MACHINE LEARNING
+              <span>01</span> ARTIFICIAL INTELLIGENCE
             </div>
 
             <div className="floating-tech tech-two">
-              <span>02</span> GENERATIVE AI
+              <span>02</span> MACHINE LEARNING
             </div>
 
             <div className="floating-tech tech-three">
-              <span>03</span> SOFTWARE
+              <span>03</span> FULL STACK DEVELOPEMENT
+            </div>
+
+            <div className="floating-tech tech-four">
+              <span>04</span> DATA ANALYSIS
+            </div>
+
+            <div className="floating-tech tech-five">
+              <span>05</span> CLOUD & DEVOPS
             </div>
 
             <div className="visual-coordinate">6.9271° N / 79.8612° E</div>
@@ -922,37 +847,7 @@ function App() {
             </h2>
           </div>
 
-          <div className="courses-scroll-track">
-            {coursesList.map((course, index) => (
-              <div className="course-card" key={course.id}>
-                <div className="course-card-top">
-                  <span className="course-issuer">{course.issuer}</span>
-                  <span className="course-year">{course.issuedDate}</span>
-                </div>
-                <div className="course-index-num">
-                  {String(index + 1).padStart(2, '0')}
-                </div>
-                <h3 className="course-title">{course.title}</h3>
-                <div className="course-tags">
-                  {course.tags.map((tag) => (
-                    <span key={tag}>{tag}</span>
-                  ))}
-                </div>
-                <a
-                  href={course.credUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="course-cred-link"
-                  aria-label={`View certificate: ${course.title}`}
-                >
-                  View Certificate
-                  <svg fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                  </svg>
-                </a>
-              </div>
-            ))}
-          </div>
+          <CertificationsSection />
         </section>
 
         {/* CONTACT SECTION (INSPIRED BY UPLOADED REFERENCE DESIGN) */}
@@ -996,18 +891,6 @@ function App() {
                   >
                     <svg fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                    </svg>
-                  </a>
-
-                  {/* PHONE ICON BUTTON */}
-                  <a
-                    href="tel:+94716524501"
-                    className="contact-icon-btn"
-                    title="+94 71 652 4501"
-                    aria-label="Phone"
-                  >
-                    <svg fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                     </svg>
                   </a>
 

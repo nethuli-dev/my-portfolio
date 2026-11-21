@@ -1,428 +1,305 @@
-import { useState, useRef, useEffect } from 'react'
-import { motion, useMotionValue, useSpring, animate } from 'framer-motion'
+import { useState, useRef } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { certificationsData, type Certification } from '../data/certifications'
 
-export interface CertificationItem {
-  id: string
+type CategoryFilter = 'All' | 'AI & Agentic Systems' | 'Machine Learning & Data' | 'Python Programming'
+type ViewMode = 'carousel' | 'grid'
+
+interface ModalMedia {
+  type: 'image' | 'pdf'
+  url: string
   title: string
-  issuer: string
-  issuedDate: string
-  credUrl: string
-  category: string
-  tags: string[]
 }
 
-const certificationsList: CertificationItem[] = [
-  {
-    id: 'ai-agentic',
-    title: 'AI Agentic Design Patterns with AutoGen',
-    issuer: 'DeepLearning.AI',
-    issuedDate: 'Nov 2025',
-    credUrl: 'https://www.deeplearning.ai/',
-    category: 'AI AGENTS',
-    tags: ['AutoGen', 'Multi-Agent Systems', 'LLMs'],
-  },
-  {
-    id: 'ai-agents-langgraph',
-    title: 'AI Agents in LangGraph',
-    issuer: 'DeepLearning.AI',
-    issuedDate: 'Oct 2025',
-    credUrl: 'https://www.deeplearning.ai/',
-    category: 'AGENTIC FRAMEWORKS',
-    tags: ['LangGraph', 'AI Agents', 'RAG'],
-  },
-  {
-    id: 'genai-llm',
-    title: 'Generative AI with Large Language Models',
-    issuer: 'DeepLearning.AI & AWS',
-    issuedDate: 'Sep 2025',
-    credUrl: 'https://www.coursera.org/learn/generative-ai-with-llms',
-    category: 'GENERATIVE AI',
-    tags: ['LLMs', 'Prompt Engineering', 'Fine-Tuning'],
-  },
-  {
-    id: 'prompt-engineering',
-    title: 'Pair Programming with a Large Language Model',
-    issuer: 'DeepLearning.AI',
-    issuedDate: 'Aug 2025',
-    credUrl: 'https://www.deeplearning.ai/',
-    category: 'DEVELOPER AI',
-    tags: ['Prompt Engineering', 'Code Gen', 'Python'],
-  },
-  {
-    id: 'ml-spec',
-    title: 'Machine Learning Specialization',
-    issuer: 'DeepLearning.AI & Stanford Online',
-    issuedDate: 'Jun 2025',
-    credUrl: 'https://www.coursera.org/specializations/machine-learning-introduction',
-    category: 'SPECIALIZATION',
-    tags: ['Supervised ML', 'Neural Networks', 'Decision Trees'],
-  },
-  {
-    id: 'sml',
-    title: 'Supervised Machine Learning: Regression and Classification',
-    issuer: 'DeepLearning.AI & Stanford Online',
-    issuedDate: 'Apr 2025',
-    credUrl: 'https://www.coursera.org/learn/machine-learning',
-    category: 'MACHINE LEARNING',
-    tags: ['Regression', 'Classification', 'Scikit-Learn'],
-  },
-  {
-    id: 'adv-ml',
-    title: 'Advanced Learning Algorithms',
-    issuer: 'DeepLearning.AI & Stanford Online',
-    issuedDate: 'Apr 2025',
-    credUrl: 'https://www.coursera.org/learn/advanced-learning-algorithms',
-    category: 'DEEP LEARNING',
-    tags: ['Neural Networks', 'TensorFlow', 'Trees'],
-  },
-  {
-    id: 'unsupervised-ml',
-    title: 'Unsupervised Learning, Recommenders, Reinforcement Learning',
-    issuer: 'DeepLearning.AI & Stanford Online',
-    issuedDate: 'May 2025',
-    credUrl: 'https://www.coursera.org/learn/unsupervised-learning-recommenders-reinforcement-learning',
-    category: 'REINFORCEMENT LEARNING',
-    tags: ['Clustering', 'Recommenders', 'RL'],
-  },
-  {
-    id: 'py-ds',
-    title: 'Python for Data Science, AI & Development',
-    issuer: 'IBM via Coursera',
-    issuedDate: 'Feb 2025',
-    credUrl: 'https://www.coursera.org/learn/python-for-applied-data-science-ai',
-    category: 'DATA SCIENCE',
-    tags: ['Python', 'Pandas', 'NumPy'],
-  },
-  {
-    id: 'fullstack-asp',
-    title: 'Full-Stack Development with React & ASP.NET Core',
-    issuer: 'Microsoft Learn',
-    issuedDate: 'Dec 2024',
-    credUrl: 'https://learn.microsoft.com/',
-    category: 'FULL-STACK',
-    tags: ['React', 'ASP.NET Core', 'PostgreSQL'],
-  },
-]
-
-// Duplicate list to achieve continuous seamless loop
-const duplicatedList = [...certificationsList, ...certificationsList]
-
 export function CertificationsSection() {
-  const containerRef = useRef<HTMLDivElement>(null)
+  const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('All')
+  const [viewMode, setViewMode] = useState<ViewMode>('carousel')
+  const [activeModalMedia, setActiveModalMedia] = useState<ModalMedia | null>(null)
   const trackRef = useRef<HTMLDivElement>(null)
-  const [halfWidth, setHalfWidth] = useState<number>(0)
-  const [isHovered, setIsHovered] = useState<boolean>(false)
-  const [isManualMoving, setIsManualMoving] = useState<boolean>(false)
 
-  const rawX = useMotionValue(0)
-  const smoothX = useSpring(rawX, { stiffness: 60, damping: 20, mass: 0.8 })
+  const categories: { label: string; value: CategoryFilter; count: number }[] = [
+    { label: 'All Certifications', value: 'All', count: certificationsData.length },
+    {
+      label: '🤖 AI & Agentic Systems',
+      value: 'AI & Agentic Systems',
+      count: certificationsData.filter((c) => c.category === 'AI & Agentic Systems').length,
+    },
+    {
+      label: '📊 Machine Learning & Data',
+      value: 'Machine Learning & Data',
+      count: certificationsData.filter((c) => c.category === 'Machine Learning & Data').length,
+    },
+    {
+      label: '🐍 Python Programming',
+      value: 'Python Programming',
+      count: certificationsData.filter((c) => c.category === 'Python Programming').length,
+    },
+  ]
 
-  // Measure half-width for seamless infinite scroll
-  useEffect(() => {
-    const measure = () => {
-      if (trackRef.current) {
-        setHalfWidth(trackRef.current.scrollWidth / 2)
-      }
+  const filteredCertifications =
+    selectedCategory === 'All'
+      ? certificationsData
+      : certificationsData.filter((c) => c.category === selectedCategory)
+
+  const scroll = (direction: 'left' | 'right') => {
+    if (trackRef.current) {
+      const scrollOffset = direction === 'left' ? -400 : 400
+      trackRef.current.scrollBy({ left: scrollOffset, behavior: 'smooth' })
     }
-    measure()
-    const timer = setTimeout(measure, 300)
-    window.addEventListener('resize', measure)
-    return () => {
-      window.removeEventListener('resize', measure)
-      clearTimeout(timer)
-    }
-  }, [])
-
-  // Continuous auto-scroll loop
-  useEffect(() => {
-    if (halfWidth === 0 || isManualMoving) return
-
-    let animationFrameId: number
-    const step = () => {
-      const speed = isHovered ? 0.25 : 1.4
-      const nextPos = rawX.get() - speed
-
-      if (Math.abs(nextPos) >= halfWidth) {
-        rawX.jump(0)
-      } else {
-        rawX.set(nextPos)
-      }
-
-      animationFrameId = requestAnimationFrame(step)
-    }
-
-    animationFrameId = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(animationFrameId)
-  }, [halfWidth, isHovered, isManualMoving, rawX])
-
-  // Prev / Next manual controls
-  const handleScroll = (direction: 'prev' | 'next') => {
-    if (halfWidth === 0) return
-    setIsManualMoving(true)
-    const cardOffset = 340
-    let target = rawX.get() + (direction === 'next' ? -cardOffset : cardOffset)
-
-    if (target > 0) {
-      target = -halfWidth + cardOffset
-    } else if (Math.abs(target) >= halfWidth) {
-      target = 0
-    }
-
-    animate(rawX, target, {
-      type: 'spring',
-      stiffness: 80,
-      damping: 18,
-      onComplete: () => {
-        setTimeout(() => setIsManualMoving(false), 1200)
-      },
-    })
   }
 
   return (
-    <section
-      ref={containerRef}
-      id="courses"
-      className="certifications-sector w-full font-sans py-24 px-6 md:px-12 relative overflow-hidden"
-    >
-      <div className="max-w-7xl mx-auto relative w-full">
-        {/* TOP ROW: SYSTEM BADGES PILL + HEADING + PREV/NEXT BUTTONS */}
-        <div className="mb-14 flex flex-col md:flex-row md:items-end md:justify-between gap-6 relative w-full z-20 flex-shrink-0">
-          <div className="relative max-w-xl">
-            {/* BADGE PILL LIKE TARGET SITE */}
-            <div className="cert-badge-pill inline-block border rounded-full px-4 py-1.5 text-xs font-bold mb-4 shadow-sm">
-              System Badges
-            </div>
-
-            <h2 className="text-3xl md:text-5xl font-black text-gray-900 tracking-tight relative inline-block">
-              Professional Credentials
-              {/* CURVED SVG UNDERLINE IN GOLDEN HOUR */}
-              <svg
-                className="absolute -bottom-2 left-0 w-44 h-2 text-[#FFC107]"
-                viewBox="0 0 100 10"
-                preserveAspectRatio="none"
-                aria-hidden="true"
+    <div className="cert-modern-container">
+      {/* HEADER BAR: CATEGORY FILTER TABS & VIEW TOGGLE */}
+      <div className="cert-top-bar">
+        {/* CATEGORY TABS */}
+        <div className="cert-filter-tabs" role="tablist" aria-label="Certification Categories">
+          {categories.map((cat) => {
+            const isActive = selectedCategory === cat.value
+            return (
+              <button
+                key={cat.value}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setSelectedCategory(cat.value)}
+                className={`cert-tab-pill ${isActive ? 'active' : ''}`}
               >
-                <path
-                  d="M0,5 Q50,10 100,5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </h2>
-
-            <p className="mt-4 text-gray-500 text-sm md:text-base font-medium max-w-md">
-              Verified certifications, specializations, and completed licenses in
-              AI, Agentic architectures, deep learning, and software systems.
-            </p>
-          </div>
-
-          {/* CONTROLS LIKE TARGET SITE */}
-          <div className="flex items-center gap-3 mb-1">
-            <button
-              type="button"
-              onClick={() => handleScroll('prev')}
-              className="cert-nav-btn p-4 rounded-full border shadow-sm transition-all duration-300 flex items-center justify-center"
-              aria-label="Scroll Credentials Left"
-            >
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M15 19l-7-7 7-7"
-                />
-              </svg>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleScroll('next')}
-              className="cert-nav-btn p-4 rounded-full border shadow-sm transition-all duration-300 flex items-center justify-center"
-              aria-label="Scroll Credentials Right"
-            >
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M9 5l7 7-7 7"
-                />
-              </svg>
-            </button>
-          </div>
+                <span>{cat.label}</span>
+                <span className="cert-tab-count">{cat.count}</span>
+              </button>
+            )
+          })}
         </div>
 
-        {/* OVERHEAD WAVY DASHED LINE LIKE TARGET SITE */}
-        <div
-          className="relative w-full py-8 overflow-visible cursor-grab active:cursor-grabbing"
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-        >
-          <svg
-            className="absolute top-[36px] left-0 w-full h-4 pointer-events-none z-0 hidden md:block"
-            fill="none"
-            aria-hidden="true"
+        {/* VIEW MODE TOGGLE (CAROUSEL / GRID) */}
+        <div className="cert-view-toggle">
+          <button
+            type="button"
+            className={`cert-toggle-btn ${viewMode === 'carousel' ? 'active' : ''}`}
+            onClick={() => setViewMode('carousel')}
+            title="Horizontal Carousel View"
+            aria-label="Horizontal Carousel View"
           >
-            <motion.path
-              d="M -50,8 Q 200,16 450,4 Q 700,-4 950,8 Q 1200,16 1450,4 Q 1700,-4 1950,8 Q 2200,16 2450,4 Q 2700,-4 2950,8 Q 3200,16 3450,4 Q 3700,-4 3950,8 Q 4200,16 4450,4 Q 4700,-4 4950,8 Q 5200,16 5450,4 Q 5700,-4 5950,8 L 20000,8"
-              stroke="#cbd5e1"
-              strokeWidth="2"
-              strokeDasharray="6 8"
-              style={{ x: smoothX }}
-            />
-          </svg>
-
-          {/* SCROLLING TRACK */}
-          <motion.div
-            ref={trackRef}
-            style={{ x: smoothX }}
-            className="flex gap-6 w-max pl-2 select-none"
+            <svg fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+            Scroll
+          </button>
+          <button
+            type="button"
+            className={`cert-toggle-btn ${viewMode === 'grid' ? 'active' : ''}`}
+            onClick={() => setViewMode('grid')}
+            title="Grid View"
+            aria-label="Grid View"
           >
-            {duplicatedList.map((course, index) => {
-              const num = (index % certificationsList.length) + 1
-              const serial = num < 10 ? `0${num}` : `${num}`
-
-              return (
-                <div
-                  key={`${course.id}-${index}`}
-                  className="group w-[275px] sm:w-[310px] h-[230px] flex-shrink-0 [perspective:1000px]"
-                >
-                  <div className="relative w-full h-full duration-700 [transform-style:preserve-3d] group-hover:[transform:rotateY(180deg)]">
-                    {/* =========================================
-                        FRONT FACE OF 3D BADGE
-                    ========================================== */}
-                    <div className="cert-card-front absolute inset-0 w-full h-full [backface-visibility:hidden] rounded-[2rem] p-1.5 flex flex-col items-center transition-all duration-500 shadow-sm hover:shadow-[0_20px_45px_rgba(255,193,7,0.18)]">
-                      {/* TOP METALLIC HOLE-PUNCH PIN */}
-                      <div className="w-4 h-4 bg-gradient-to-br from-gray-300 to-gray-100 rounded-full shadow-[inset_0_2px_4px_rgba(0,0,0,0.25)] absolute top-3 border border-gray-300 z-10 flex items-center justify-center">
-                        <div className="w-1.5 h-1.5 bg-gray-800 rounded-full opacity-20" />
-                      </div>
-
-                      {/* INNER FRONT CARD */}
-                      <div className="cert-card-inner w-full h-full rounded-[1.4rem] mt-6 p-5 flex flex-col justify-between transition-colors duration-500">
-                        <div>
-                          <div className="flex justify-between items-center mb-2">
-                            <span className="text-[10px] uppercase tracking-wider font-extrabold text-[#b8860b]">
-                              {course.category}
-                            </span>
-                            <span className="text-xs font-bold font-serif italic text-gray-400">
-                              {serial}
-                            </span>
-                          </div>
-
-                          <h3 className="text-sm sm:text-base font-black text-gray-900 tracking-tight mb-1 leading-snug line-clamp-2">
-                            {course.title}
-                          </h3>
-                        </div>
-
-                        <div className="border-t border-gray-200/60 pt-3 mt-3 flex justify-between items-end">
-                          <div>
-                            <p className="text-gray-400 text-[9px] font-bold tracking-tight uppercase">
-                              Issued System Node
-                            </p>
-                            <p className="text-gray-700 text-xs font-semibold truncate max-w-[170px]">
-                              {course.issuer}
-                            </p>
-                          </div>
-                          <span className="text-[10px] text-gray-400 font-mono font-semibold">
-                            {course.issuedDate}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* =========================================
-                        BACK FACE OF 3D BADGE (FLIPPED SECURED NODE)
-                    ========================================== */}
-                    <div className="absolute inset-0 w-full h-full [backface-visibility:hidden] [transform:rotateY(180deg)] bg-gradient-to-br from-gray-900 via-[#1A1A1A] to-black border border-gray-800 rounded-[2rem] p-5 flex flex-col justify-between shadow-[0_20px_45px_rgba(0,0,0,0.4)] text-white">
-                      {/* TOP BADGE */}
-                      <div className="flex justify-between items-start">
-                        <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center backdrop-blur-sm border border-white/10">
-                          {/* SHIELD CHECK ICON IN GOLDEN HOUR */}
-                          <svg
-                            className="w-4 h-4 text-[#FFC107]"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.5"
-                            viewBox="0 0 24 24"
-                            aria-hidden="true"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
-                            />
-                          </svg>
-                        </div>
-                        <span className="text-[10px] tracking-widest font-mono text-gray-400 font-bold uppercase">
-                          Secured Node
-                        </span>
-                      </div>
-
-                      {/* CENTER VERIFICATION DETAILS */}
-                      <div className="my-auto text-center px-1">
-                        <p className="text-[9px] text-[#FFC107] font-mono mb-1 uppercase tracking-wider">
-                          Verification Object
-                        </p>
-                        <h4 className="text-xs text-white font-semibold line-clamp-2 mb-3">
-                          {course.title}
-                        </h4>
-
-                        <a
-                          href={course.credUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 bg-[#FFC107] text-[#1A1A1A] px-4 py-2 rounded-xl text-xs font-extrabold hover:bg-amber-400 transition-colors duration-300 shadow-md shadow-amber-900/30 select-none cursor-pointer"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <span>View Credential</span>
-                          <svg
-                            className="w-3.5 h-3.5"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.5"
-                            viewBox="0 0 24 24"
-                            aria-hidden="true"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                            />
-                          </svg>
-                        </a>
-                      </div>
-
-                      {/* BOTTOM VERIFIED STATUS */}
-                      <div className="flex justify-between items-center text-[9px] font-mono text-gray-400 border-t border-gray-800 pt-2">
-                        <span>SYS ID: #{serial}</span>
-                        <span className="text-[#FFC107] font-bold flex items-center gap-1">
-                          <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#FFC107] animate-pulse" />
-                          VERIFIED
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )
-            })}
-          </motion.div>
+            <svg fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+            Grid
+          </button>
         </div>
       </div>
-    </section>
+
+      {/* HORIZONTAL CONTROLS WHEN IN CAROUSEL MODE */}
+      {viewMode === 'carousel' && (
+        <div className="cert-nav-row">
+          <span className="cert-nav-hint">
+            ← Scroll horizontally or use arrows to view all {filteredCertifications.length} certificates →
+          </span>
+          <div className="cert-nav-arrows">
+            <button
+              type="button"
+              className="cert-nav-btn"
+              onClick={() => scroll('left')}
+              aria-label="Scroll left"
+              title="Previous certificates"
+            >
+              ←
+            </button>
+            <button
+              type="button"
+              className="cert-nav-btn"
+              onClick={() => scroll('right')}
+              aria-label="Scroll right"
+              title="Next certificates"
+            >
+              →
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* CERTIFICATES CONTAINER (TRACK OR GRID) */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={`${selectedCategory}-${viewMode}`}
+          ref={trackRef}
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -12 }}
+          transition={{ duration: 0.35, ease: 'easeOut' }}
+          className={viewMode === 'carousel' ? 'cert-cards-track' : 'cert-cards-grid'}
+        >
+          {filteredCertifications.map((cert: Certification, index) => (
+            <motion.div
+              key={cert.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: index * 0.03, ease: 'easeOut' }}
+              className="cert-card-item"
+            >
+              {/* CARD TOP META */}
+              <div className="cert-card-header">
+                <span className="cert-category-tag">{cert.category}</span>
+                <span className="cert-issued-date">{cert.issuedDate}</span>
+              </div>
+
+              {/* ISSUER & CREDENTIAL ID */}
+              <div className="cert-issuer-row">
+                <span className="cert-issuer-name">{cert.issuer}</span>
+                {cert.credentialId && (
+                  <span className="cert-cred-id">ID: {cert.credentialId}</span>
+                )}
+              </div>
+
+              {/* TITLE */}
+              <h3 className="cert-card-title">{cert.title}</h3>
+
+              {/* LESSONS LEARNED & SKILLS ONLY */}
+              <div className="cert-skills-box">
+                <span className="cert-section-label">Skills &amp; Competencies</span>
+                <div className="cert-skills-chips">
+                  {cert.skills.map((skill) => (
+                    <span key={skill} className="cert-skill-chip">
+                      ✦ {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* BOTTOM ACTION BUTTON: PDF, IMAGE, OR EXTERNAL CREDENTIAL */}
+              <div className="cert-card-footer">
+                {cert.image && cert.pdf ? (
+                  <div className="cert-btn-group">
+                    <button
+                      type="button"
+                      className="cert-action-btn"
+                      onClick={() => setActiveModalMedia({ type: 'image', url: cert.image!, title: cert.title })}
+                    >
+                      <svg className="cert-btn-icon" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                      </svg>
+                      View Certificate Image ↗
+                    </button>
+                    <button
+                      type="button"
+                      className="cert-action-btn cert-action-btn-alt"
+                      onClick={() => setActiveModalMedia({ type: 'pdf', url: cert.pdf!, title: cert.title })}
+                    >
+                      <svg className="cert-btn-icon" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                      </svg>
+                      View Certificate PDF ↗
+                    </button>
+                  </div>
+                ) : cert.image ? (
+                  <button
+                    type="button"
+                    className="cert-action-btn"
+                    onClick={() => setActiveModalMedia({ type: 'image', url: cert.image!, title: cert.title })}
+                  >
+                    <svg className="cert-btn-icon" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    View Certificate Image ↗
+                  </button>
+                ) : cert.pdf ? (
+                  <button
+                    type="button"
+                    className="cert-action-btn"
+                    onClick={() => setActiveModalMedia({ type: 'pdf', url: cert.pdf!, title: cert.title })}
+                  >
+                    <svg className="cert-btn-icon" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                    View Certificate PDF ↗
+                  </button>
+                ) : (
+                  cert.credUrl && (
+                    <a
+                      href={cert.credUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="cert-action-btn"
+                    >
+                      <svg className="cert-btn-icon" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                      </svg>
+                      View Certificate ↗
+                    </a>
+                  )
+                )}
+              </div>
+            </motion.div>
+          ))}
+        </motion.div>
+      </AnimatePresence>
+
+      {/* LIGHTBOX MODAL FOR PREVIEWING CERTIFICATES (PDF & IMAGE) */}
+      {activeModalMedia && (
+        <div
+          className="cert-modal-backdrop"
+          onClick={() => setActiveModalMedia(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="cert-modal-content" onClick={(e) => e.stopPropagation()}>
+            {/* MODAL TOP BAR */}
+            <div className="cert-modal-header">
+              <h4 className="cert-modal-title">{activeModalMedia.title}</h4>
+              <div className="cert-modal-actions">
+                <a
+                  href={activeModalMedia.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="cert-modal-newtab-btn"
+                  title="Open in new window"
+                >
+                  Open in New Tab ↗
+                </a>
+                <button
+                  type="button"
+                  className="cert-modal-close"
+                  onClick={() => setActiveModalMedia(null)}
+                  aria-label="Close certificate preview"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            {/* MODAL MEDIA BODY */}
+            <div className="cert-modal-body">
+              {activeModalMedia.type === 'pdf' ? (
+                <iframe
+                  src={activeModalMedia.url}
+                  title={activeModalMedia.title}
+                  className="cert-modal-iframe"
+                />
+              ) : (
+                <img
+                  src={activeModalMedia.url}
+                  alt={activeModalMedia.title}
+                  className="cert-modal-img"
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   )
 }
+
 export default CertificationsSection

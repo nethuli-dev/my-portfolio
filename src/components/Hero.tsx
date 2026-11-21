@@ -105,15 +105,23 @@ export function Hero({ roleIndex, rotatingRoles, fadeUpVariant }: HeroProps) {
         </div>
 
         <div className="floating-tech tech-one">
-          <span>01</span> MACHINE LEARNING
+          <span>01</span> ARTIFICIAL INTELLIGENCE
         </div>
 
         <div className="floating-tech tech-two">
-          <span>02</span> GENERATIVE AI
+          <span>02</span> MACHINE LEARNING
         </div>
 
         <div className="floating-tech tech-three">
-          <span>03</span> SOFTWARE
+          <span>03</span> FULL STACK DEVELOPEMENT
+        </div>
+
+        <div className="floating-tech tech-four">
+          <span>04</span> DATA ANALYSIS
+        </div>
+
+        <div className="floating-tech tech-five">
+          <span>05</span> CLOUD & DEVOPS
         </div>
 
         <div className="visual-coordinate">6.9271° N / 79.8612° E</div>
